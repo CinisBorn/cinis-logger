@@ -1,3 +1,30 @@
+use std::fs::{File, OpenOptions};
+
+/// The current log file. Every day a new log file is
+/// created with the name of current date.
+/// 
+/// The caller must to pass a `path` for creating a
+/// new file every day.
+/// 
+/// It contains a buffer of [`Record`]s that will
+/// recorded on file log.
+pub struct LogFile {
+    file: File,
+    records: Vec<Record>
+}
+
+impl LogFile {
+    pub fn new(path: &str) -> Self {
+        let file = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+            .expect("Failed to open the log file");
+
+        Self { file, records: Vec::new() }
+    }
+}
+
 /// The available message log levels. 
 /// 
 /// By default, the `Warn` variant is used 
