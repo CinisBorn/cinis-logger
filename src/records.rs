@@ -30,7 +30,9 @@ pub enum LogLevel {
     Warn,
     /// An operation failed and requires 
     /// attention.
-    Error
+    Error,
+    /// For debugging application.
+    Debug
 }
 
 impl Default for LogLevel {
@@ -46,7 +48,8 @@ impl LogLevel {
         match self {
             LogLevel::Info => "INFO".to_string(),
             LogLevel::Warn => "Warn".to_string(),
-            LogLevel::Error => "Error".to_string()
+            LogLevel::Error => "Error".to_string(),
+            LogLevel::Debug => "DEBUG".to_string()
         }
     }
 }
