@@ -1,4 +1,5 @@
-use std::fs::{File, OpenOptions};
+use std::fs::{self, File, OpenOptions};
+use std::path::Path;
 use time::OffsetDateTime;
 /// The current log file. Every day a new log file is
 /// created with the name of current date.
@@ -16,6 +17,11 @@ pub struct LogFile {
 
 impl LogFile {
     pub fn new(path: &str) -> Self {
+        let path = Path::new(path);
+        
+        fs::create_dir_all(path)
+            .expect("Failed to create missing directories");
+        
         let date = OffsetDateTime::now_utc().date();
         
         let month = date.month().to_string();
@@ -81,5 +87,15 @@ impl Record {
             date: String::default(),
             message: String::default()
         }
+    }
+}
+
+#[cfg(test)]
+mod log_file {
+    use super::*;
+
+    #[test]
+    fn file_is_created() {
+        LogFile::new("log/");
     }
 }
