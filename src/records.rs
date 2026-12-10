@@ -100,7 +100,7 @@ impl Record {
 
     pub fn create(&self) -> String {
         format!(
-            "[ {} ] {} {}", 
+            "{}: {} {}\r\n", 
             self.level.to_string(), 
             self.time, 
             self.message
