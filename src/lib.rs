@@ -9,6 +9,7 @@ use time::OffsetDateTime;
 /// 
 /// It contains a buffer of [`Record`]s that will
 /// recorded on file log.
+#[derive(Debug)]
 pub struct LogFile {
     file: File,
     date: String,
@@ -30,10 +31,13 @@ impl LogFile {
 
         let date = vec![month, day, year].join(" ");
         
+        let mut fs_name = date.clone(); 
+        fs_name.push_str(".log");
+        
         let file = OpenOptions::new()
             .create(true)
             .append(true)
-            .open(path)
+            .open(path.join(fs_name))
             .expect("Failed to open the log file");
 
         Self { file, date, records: Vec::new() }
@@ -44,6 +48,7 @@ impl LogFile {
 /// 
 /// By default, the `Warn` variant is used 
 /// if the caller doesn't set any value to [`Record`].
+#[derive(Debug)]
 pub enum LogLevel {
     /// Operation level may be used for general operations
     /// where it's not an warn or error.
@@ -68,6 +73,7 @@ impl Default for LogLevel {
 /// This is the main type of crate. It contains
 /// information about the record content such as
 /// `message`, `date` and log `level`. 
+#[derive(Debug)]
 pub struct Record {
     level: LogLevel, 
     date: String,
@@ -96,6 +102,13 @@ mod log_file {
 
     #[test]
     fn file_is_created() {
-        LogFile::new("log/");
+        let log = LogFile::new("log/");
+        
+        assert!(log
+            .file
+            .metadata()
+            .unwrap()
+            .is_file()
+        );
     }
 }
