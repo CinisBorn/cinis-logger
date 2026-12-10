@@ -46,10 +46,10 @@ impl LogLevel {
     /// capitalized [`String`].
     pub fn to_string(&self) -> String {
         match self {
-            LogLevel::Info => "INFO".to_string(),
-            LogLevel::Warn => "Warn".to_string(),
-            LogLevel::Error => "Error".to_string(),
-            LogLevel::Debug => "DEBUG".to_string()
+            Self::Info => "INFO".to_string(),
+            Self::Warn => "Warn".to_string(),
+            Self::Error => "Error".to_string(),
+            Self::Debug => "DEBUG".to_string()
         }
     }
 }
