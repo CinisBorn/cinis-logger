@@ -65,6 +65,18 @@ impl Default for LogLevel {
     }
 }
 
+impl LogLevel {
+    /// Converts a `LogLevel` variant into a
+    /// capitalized [`String`].
+    pub fn to_string(&self) -> String {
+        match self {
+            LogLevel::Operation => "Operation".to_string(),
+            LogLevel::Warn => "Warn".to_string(),
+            LogLevel::Error => "Error".to_string()
+        }
+    }
+}
+
 /// A log record.
 /// 
 /// This is the main type of crate. It contains
