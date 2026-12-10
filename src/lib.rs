@@ -12,7 +12,6 @@ use time::OffsetDateTime;
 #[derive(Debug)]
 pub struct LogFile {
     file: File,
-    date: String,
     records: Vec<Record>
 }
 
@@ -40,7 +39,7 @@ impl LogFile {
             .open(path.join(fs_name))
             .expect("Failed to open the log file");
 
-        Self { file, date, records: Vec::new() }
+        Self { file, records: Vec::new() }
     }
 }
 
@@ -76,7 +75,7 @@ impl Default for LogLevel {
 #[derive(Debug)]
 pub struct Record {
     level: LogLevel, 
-    date: String,
+    time: String,
     message: String
 }
 
@@ -90,7 +89,7 @@ impl Record {
     pub fn new() -> Self {
         Self {
             level: LogLevel::default(),
-            date: String::default(),
+            time: String::default(),
             message: String::default()
         }
     }
