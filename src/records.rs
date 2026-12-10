@@ -86,6 +86,18 @@ impl Record {
         }
     }
 
+    /// Sets the level of record. 
+    /// 
+    /// See [`LogLevel`] for more information.
+    pub fn set_level(&mut self, level: LogLevel) {
+        self.level = level;
+    }
+
+    /// Sets the message of record.
+    pub fn set_message(&mut self, message: &str) {
+        self.message = message.to_owned()
+    }
+
     pub fn create(&self) -> String {
         format!(
             "[ {} ] {} {}", 
