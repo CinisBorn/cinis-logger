@@ -45,6 +45,7 @@ impl LogFile {
 
         let file = OpenOptions::new()
             .create(true)
+            .read(true)
             .append(true)
             .open(path.join(date))
             .expect("Failed to open the log file");
@@ -81,6 +82,8 @@ impl LogFile {
 #[cfg(test)]
 mod log_file {
     use super::*;
+    use std::io::{Read, Seek};
+    use crate::{records::LogLevel};
 
     #[test]
     fn file_is_created() {
@@ -92,5 +95,34 @@ mod log_file {
             .unwrap()
             .is_file()
         );
+    }
+
+    #[test]
+    fn write_record() {
+        let mut file = LogFile::new("log/");
+        let mut recd = Record::default();
+
+        recd.set_level(LogLevel::Operation);
+        recd.set_message("Testing");
+
+        file.push(recd);
+        file.flush();
+        
+        file.file.seek(std::io::SeekFrom::Start(0)).unwrap();
+        
+        let mut buf = String::new();
+        file.file.read_to_string(&mut buf).unwrap();
+        
+        let mut logs: Vec<&str> = buf.split("\r\n").collect();
+        logs.pop().unwrap(); // pops empty string
+        
+        for log in logs {
+            let segments = log
+                .split(" ")
+                .collect::<Vec<&str>>()
+                .len();
+
+            assert_eq!(segments, 3);
+        } 
     }
 }
