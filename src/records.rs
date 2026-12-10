@@ -25,12 +25,11 @@ pub enum LogLevel {
     /// Important events describing 
     /// normal application behavior.
     Info,
-    /// Warn level may be used for exposing
-    /// information about internal issue 
-    /// it's not an error.
+    /// Something unexpected happened, 
+    /// but execution can continue.
     Warn,
-    /// Error level may be used for critical
-    /// errors such as panicking.
+    /// An operation failed and requires 
+    /// attention.
     Error
 }
 
