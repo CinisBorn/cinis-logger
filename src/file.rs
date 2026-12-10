@@ -102,7 +102,7 @@ mod log_file {
         let mut file = LogFile::new("log/");
         let mut recd = Record::default();
 
-        recd.set_level(LogLevel::Operation);
+        recd.set_level(LogLevel::Info);
         recd.set_message("Testing");
 
         file.push(recd);

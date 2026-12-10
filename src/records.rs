@@ -22,9 +22,9 @@ use time::OffsetDateTime;
 /// if the caller doesn't set any value to [`Record`].
 #[derive(Debug)]
 pub enum LogLevel {
-    /// Operation level may be used for general operations
-    /// where it's not an warn or error.
-    Operation,
+    /// Important events describing 
+    /// normal application behavior.
+    Info,
     /// Warn level may be used for exposing
     /// information about internal issue 
     /// it's not an error.
@@ -45,7 +45,7 @@ impl LogLevel {
     /// capitalized [`String`].
     pub fn to_string(&self) -> String {
         match self {
-            LogLevel::Operation => "Operation".to_string(),
+            LogLevel::Info => "INFO".to_string(),
             LogLevel::Warn => "Warn".to_string(),
             LogLevel::Error => "Error".to_string()
         }
