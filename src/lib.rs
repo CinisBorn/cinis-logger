@@ -28,15 +28,13 @@ impl LogFile {
         let day = date.day().to_string();
         let year = date.year().to_string();
 
-        let date = vec![month, day, year].join(" ");
-        
-        let mut fs_name = date.clone(); 
-        fs_name.push_str(".log");
-        
+        let mut date = vec![month, day, year].join(" ");
+        date.push_str(".log");
+
         let file = OpenOptions::new()
             .create(true)
             .append(true)
-            .open(path.join(fs_name))
+            .open(path.join(date))
             .expect("Failed to open the log file");
 
         Self { file, records: Vec::new() }
