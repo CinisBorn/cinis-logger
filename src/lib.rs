@@ -1,5 +1,5 @@
 use std::fs::{File, OpenOptions};
-
+use time::OffsetDateTime;
 /// The current log file. Every day a new log file is
 /// created with the name of current date.
 /// 
@@ -10,18 +10,27 @@ use std::fs::{File, OpenOptions};
 /// recorded on file log.
 pub struct LogFile {
     file: File,
+    date: String,
     records: Vec<Record>
 }
 
 impl LogFile {
     pub fn new(path: &str) -> Self {
+        let date = OffsetDateTime::now_utc().date();
+        
+        let month = date.month().to_string();
+        let day = date.day().to_string();
+        let year = date.year().to_string();
+
+        let date = vec![month, day, year].join(" ");
+        
         let file = OpenOptions::new()
             .create(true)
             .append(true)
             .open(path)
             .expect("Failed to open the log file");
 
-        Self { file, records: Vec::new() }
+        Self { file, date, records: Vec::new() }
     }
 }
 
