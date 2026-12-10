@@ -96,10 +96,17 @@ impl Default for Record {
 }
 
 impl Record {
+    fn time() -> String {
+        OffsetDateTime::now_utc()
+            .time()
+            .truncate_to_second()
+            .to_string()
+    }
+    
     pub fn new() -> Self {
         Self {
             level: LogLevel::default(),
-            time: String::default(),
+            time: Self::time(),
             message: String::default()
         }
     }
