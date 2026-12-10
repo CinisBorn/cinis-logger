@@ -47,8 +47,8 @@ impl LogLevel {
     pub fn to_string(&self) -> String {
         match self {
             Self::Info => "INFO".to_string(),
-            Self::Warn => "Warn".to_string(),
-            Self::Error => "Error".to_string(),
+            Self::Warn => "WARN".to_string(),
+            Self::Error => "ERROR".to_string(),
             Self::Debug => "DEBUG".to_string()
         }
     }
