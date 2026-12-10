@@ -1,4 +1,5 @@
 use std::fs::{self, File, OpenOptions};
+use std::io::Write;
 use std::path::Path;
 use time::OffsetDateTime;
 /// The current log file. Every day a new log file is
@@ -38,6 +39,31 @@ impl LogFile {
             .expect("Failed to open the log file");
 
         Self { file, records: Vec::new() }
+    }
+
+    /// Push a record to the internal buffer.
+    pub fn push(&mut self, record: Record) {
+        self.records.push(record);
+    }
+
+    /// Writes out all buffered records
+    /// on log file.
+    /// 
+    /// It may block the thread until the
+    /// operation is finished.
+    /// 
+    /// # Panics
+    /// 
+    /// Panics if any adjancet I/O error occurs.
+    pub fn flush(&mut self) {
+        for record in &self.records {
+            self
+                .file
+                .write_all(record.create().as_bytes())
+                .expect("Failed to record new log");
+        }
+
+        self.records.clear();
     }
 }
 
