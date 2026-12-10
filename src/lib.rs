@@ -110,6 +110,15 @@ impl Record {
             message: String::default()
         }
     }
+
+    pub fn create(&self) -> String {
+        format!(
+            "[ {} ] {} {}", 
+            self.level.to_string(), 
+            self.time, 
+            self.message
+        )
+    }
 }
 
 #[cfg(test)]
