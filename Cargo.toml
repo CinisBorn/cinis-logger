@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "A simple file-based logger"
+repository = "https://github.com/CinisBorn/cinis-logger"
 
 [dependencies]
 time = "0.3.55"
