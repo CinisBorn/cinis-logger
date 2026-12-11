@@ -28,7 +28,7 @@ pub struct LogFile {
 }
 
 impl LogFile {
-    pub fn new(path: &str) -> Self {
+    pub fn new(path: &str, capacity: usize) -> Self {
         let path = Path::new(path);
         
         fs::create_dir_all(path)
@@ -50,12 +50,35 @@ impl LogFile {
             .open(path.join(date))
             .expect("Failed to open the log file");
 
-        Self { file, records: Vec::new() }
+        Self { 
+            file, 
+            records: Vec::with_capacity(capacity), 
+        }
     }
 
     /// Push a record to the internal buffer.
+    /// 
+    /// This function will automatically call
+    /// [`LogFile::flush`] once the buffer
+    /// length exceeds the buffer capacity.
+    /// 
+    /// ```no_run
+    /// # use cinis_logger::file::LogFile;
+    /// # use cinis_logger::records::Record;
+    /// # fn main() {
+    /// let mut log = LogFile::new("log/", 3); // the "3" is the buffer capacity.
+    /// 
+    /// log.push(Record::new()); // it will not flush
+    /// log.push(Record::new()); // it will not flush
+    /// log.push(Record::new()); // it will flush
+    /// # }
+    /// ```
     pub fn push(&mut self, record: Record) {
         self.records.push(record);
+
+        if self.records.len() >= self.records.capacity() {
+            self.flush();
+        }
     }
 
     /// Writes out all buffered records
@@ -85,9 +108,21 @@ mod log_file {
     use std::io::{Read, Seek};
     use crate::{records::LogLevel};
 
+    fn read_logs(log: &mut LogFile) -> Vec<String> {
+        let mut buf = String::new();
+        
+        log.file.seek(std::io::SeekFrom::Start(0)).unwrap();
+        log.file.read_to_string(&mut buf).unwrap();
+        
+        let mut logs: Vec<&str> = buf.split("\r\n").collect();
+        logs.pop().unwrap(); // pops empty string
+
+        logs.iter().map(|item| item.to_string()).collect()
+    }
+
     #[test]
     fn file_is_created() {
-        let log = LogFile::new("log/");
+        let log = LogFile::new("log/", 5);
         
         assert!(log
             .file
@@ -99,7 +134,7 @@ mod log_file {
 
     #[test]
     fn write_record() {
-        let mut file = LogFile::new("log/");
+        let mut file = LogFile::new("log/", 5);
         let mut recd = Record::default();
 
         recd.set_level(LogLevel::Debug);
@@ -124,5 +159,30 @@ mod log_file {
 
             assert_eq!(segments, 3);
         } 
+    }
+
+    #[test]
+    fn flush_in_max_capacity() {
+        let mut log = LogFile::new("log/", 3);
+
+        log.push(Record::new());
+        log.push(Record::new());
+        log.push(Record::new());
+
+        let logs = read_logs(&mut log);
+
+        assert_eq!(logs.len(), 3);
+
+        log.push(Record::new());
+        log.push(Record::new());
+        
+        let logs = read_logs(&mut log);
+        
+        assert_eq!(logs.len(), 3);
+        
+        log.push(Record::new());
+        
+        let logs = read_logs(&mut log);
+        assert_eq!(logs.len(), 6);
     }
 }
