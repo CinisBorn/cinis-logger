@@ -102,11 +102,69 @@ impl LogFile {
     }
 }
 
+#[cfg(feature = "test")]
+impl LogFile {
+    /// Random `String` for testing log files.
+    /// 
+    /// The random `String` is used as file name
+    /// for temporary file creation.
+    fn generate_random_string() -> String {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::time::{SystemTime, UNIX_EPOCH};
+        
+        let counter: AtomicU64 = AtomicU64::new(0);
+        
+        let timestamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+    
+        let counter = counter.fetch_add(1, Ordering::Relaxed);
+    
+        format!("{:010x}", timestamp ^ counter as u128)[..16].to_string()
+    }
+    
+    /// Creates a new [`LogFile`] instance with a given
+    /// file path.
+    /// 
+    /// It works like [`LogFile::new`] function but the
+    /// file is randomly generated for each new instance.
+    /// 
+    /// Segments are created if missing.
+    /// 
+    /// # Why?
+    /// 
+    /// Each test must have its own file instance for preventing
+    /// race conditions while testing.
+    /// 
+    /// The `LogFile::new` creates a file if missing where the file
+    /// name is the current date. It means that other threads reuse
+    /// the file if it already exists causing problematic behavior.
+    /// 
+    /// This should be used only for debugging purposes.
+    pub fn new_with_file(path: &str, capacity: usize) -> (Self, String) {
+        let path = Path::new(path);
+        
+        fs::create_dir_all(path)
+            .expect("Failed to create missing directories");
+
+        let fs_name = Self::generate_random_string();
+        let file = OpenOptions::new()
+            .create(true)
+            .read(true)
+            .append(true)
+            .open(path.join(&fs_name))
+            .expect("Failed to open the log file");
+
+        (Self { file, records: Vec::with_capacity(capacity) }, fs_name)
+    }
+}
+
 #[cfg(test)]
 mod log_file {
     use super::*;
     use std::io::{Read, Seek};
-    use crate::{records::LogLevel};
+    use crate::records::LogLevel;
 
     fn read_logs(log: &mut LogFile) -> Vec<String> {
         let mut buf = String::new();
@@ -122,7 +180,7 @@ mod log_file {
 
     #[test]
     fn file_is_created() {
-        let log = LogFile::new("log/", 5);
+        let (log, name) = LogFile::new_with_file("log/", 5);
         
         assert!(log
             .file
@@ -130,11 +188,13 @@ mod log_file {
             .unwrap()
             .is_file()
         );
+
+        fs::remove_file(format!("log/{}", name)).unwrap();
     }
 
     #[test]
     fn write_record() {
-        let mut file = LogFile::new("log/", 5);
+        let (mut file, name) = LogFile::new_with_file("log/", 5);
         let mut recd = Record::default();
 
         recd.set_level(LogLevel::Debug);
@@ -158,12 +218,14 @@ mod log_file {
                 .len();
 
             assert_eq!(segments, 3);
-        } 
+        }
+
+        fs::remove_file(format!("log/{}", name)).unwrap();
     }
 
     #[test]
     fn flush_in_max_capacity() {
-        let mut log = LogFile::new("log/", 3);
+        let (mut log, name) = LogFile::new_with_file("log/", 3);
 
         log.push(Record::new());
         log.push(Record::new());
@@ -184,5 +246,7 @@ mod log_file {
         
         let logs = read_logs(&mut log);
         assert_eq!(logs.len(), 6);
+        
+        fs::remove_file(format!("log/{}", name)).unwrap();
     }
 }

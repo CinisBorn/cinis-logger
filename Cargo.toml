@@ -10,3 +10,6 @@ keywords = ["logger", "log", "file-based"]
 
 [dependencies]
 time = "0.3.55"
+
+[features]
+test = []
