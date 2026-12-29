@@ -56,8 +56,8 @@ impl Display for LogLevel {
 /// `message`, `date` and log `level`.
 #[derive(Debug)]
 pub struct Record {
-    pub level: LogLevel,
-    pub message: String,
+    level: LogLevel,
+    message: String,
     time: String,
 }
 
