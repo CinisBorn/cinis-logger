@@ -11,7 +11,7 @@ use std::path::Path;
 
 use time::OffsetDateTime;
 
-use crate::records::Record;
+use crate::records::{LogLevel, Record};
 
 /// The current log file. Every day a new log file is
 /// created with the name of current date.
@@ -97,6 +97,43 @@ impl LogFile {
         }
 
         self.records.clear();
+    }
+
+    /// Creates a new log record with the specified level and message,
+    /// then pushes it into the internal buffer.
+    ///
+    /// The record is not immediately written to the log file. It remains
+    /// buffered until [`flush`](Self::flush) is called.
+    ///
+    /// # Arguments
+    ///
+    /// * `level` - The severity or informational level of the record.
+    /// * `message` - The content of the log record.
+    ///
+    /// See more about records at [`Record`]
+    pub fn new_record(&mut self, level: LogLevel, message: &str) {
+        let mut record = Record::new();
+
+        record.set_level(level);
+        record.set_message(message);
+
+        self.push(record);
+    }
+
+    /// Creates a new log record and immediately flushes the internal buffer.
+    ///
+    /// This method is equivalent to calling [`new_record`](Self::new_record)
+    /// followed by [`flush`](Self::flush).
+    ///
+    /// # Arguments
+    ///
+    /// * `level` - The severity or informational level of the record.
+    /// * `message` - The content of the log record.
+    ///
+    /// See more about records at [`Record`]
+    pub fn new_record_and_flush(&mut self, level: LogLevel, message: &str) {
+        self.new_record(level, message);
+        self.flush();
     }
 }
 
@@ -244,6 +281,67 @@ mod log_file {
 
         let logs = read_logs(&mut log);
         assert_eq!(logs.len(), 6);
+
+        fs::remove_file(format!("log/{}", name)).unwrap();
+    }
+
+    #[test]
+    #[cfg(feature = "test")]
+    fn new_record_buffers_record() {
+        let (mut log, name) = LogFile::new_with_file("log/", 5);
+
+        log.new_record(LogLevel::Debug, "Testing");
+
+        // The record should remain in the internal buffer.
+        assert_eq!(log.records.len(), 1);
+
+        // The record should not have been written yet.
+        let logs = read_logs(&mut log);
+        assert!(logs.is_empty());
+
+        fs::remove_file(format!("log/{}", name)).unwrap();
+    }
+
+    #[test]
+    #[cfg(feature = "test")]
+    fn new_record_flushes_at_max_capacity() {
+        let (mut log, name) = LogFile::new_with_file("log/", 2);
+
+        log.new_record(LogLevel::Debug, "First record");
+        log.new_record(LogLevel::Debug, "Second record");
+
+        // The buffer should have been flushed automatically.
+        assert!(log.records.is_empty());
+
+        let logs = read_logs(&mut log);
+
+        assert_eq!(logs.len(), 2);
+        assert!(logs[0].contains("First record"));
+        assert!(logs[1].contains("Second record"));
+
+        fs::remove_file(format!("log/{}", name)).unwrap();
+    }
+
+    #[test]
+    #[cfg(feature = "test")]
+    fn new_record_and_flush() {
+        let (mut log, name) = LogFile::new_with_file("log/", 5);
+
+        log.new_record(LogLevel::Debug, "First record");
+
+        // Verify that the first record is still buffered.
+        assert_eq!(log.records.len(), 1);
+
+        log.new_record_and_flush(LogLevel::Error, "Second record");
+
+        // Both records should have been flushed.
+        assert!(log.records.is_empty());
+
+        let logs = read_logs(&mut log);
+
+        assert_eq!(logs.len(), 2);
+        assert!(logs[0].contains("First record"));
+        assert!(logs[1].contains("Second record"));
 
         fs::remove_file(format!("log/{}", name)).unwrap();
     }
