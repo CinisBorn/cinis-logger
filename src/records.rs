@@ -61,9 +61,9 @@ impl LogLevel {
 /// `message`, `date` and log `level`. 
 #[derive(Debug)]
 pub struct Record {
-    level: LogLevel, 
+    pub level: LogLevel, 
+    pub message: String,
     time: String,
-    message: String
 }
 
 impl Default for Record {
@@ -100,7 +100,7 @@ impl Record {
         self.message = message.to_owned()
     }
 
-    pub fn create(&self) -> String {
+    pub(crate) fn create(&self) -> String {
         format!(
             "{}: {} {}\r\n", 
             self.level.to_string(), 
