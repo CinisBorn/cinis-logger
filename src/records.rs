@@ -1,67 +1,62 @@
 //! Provides tools for log records manipulation.
-//! 
+//!
 //! The main type of this module is `Record` that
-//! contains necessary information about the 
+//! contains necessary information about the
 //! content it will write out on log file.
-//! 
+//!
 //! This module provides the `LogLevel` type
 //! for classification of log record.
-//! 
+//!
 //! In the present moment, a record consists
 //! only of a log level, a message and the
 //! current time in UTC.
-//! 
+//!
 //! A log is similar to:
-//! 
+//!
 //! `[ Warn ] message 13:56:16.0`
+use std::fmt::Display;
+
 use time::OffsetDateTime;
 
-/// The available message log levels. 
-/// 
-/// By default, the `Warn` variant is used 
+/// The available message log levels.
+///
+/// By default, the `Warn` variant is used
 /// if the caller doesn't set any value to [`Record`].
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub enum LogLevel {
-    /// Important events describing 
+    /// Important events describing
     /// normal application behavior.
     Info,
-    /// Something unexpected happened, 
+    /// Something unexpected happened,
     /// but execution can continue.
+    #[default]
     Warn,
-    /// An operation failed and requires 
+    /// An operation failed and requires
     /// attention.
     Error,
     /// For debugging application.
-    Debug
+    Debug,
 }
 
-impl Default for LogLevel {
-    fn default() -> Self {
-        Self::Warn
-    }
-}
-
-impl LogLevel {
-    /// Converts a `LogLevel` variant into a
-    /// capitalized [`String`].
-    pub fn to_string(&self) -> String {
+impl Display for LogLevel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Info => "INFO".to_string(),
-            Self::Warn => "WARN".to_string(),
-            Self::Error => "ERROR".to_string(),
-            Self::Debug => "DEBUG".to_string()
+            LogLevel::Warn => write!(f, "WARM"),
+            LogLevel::Info => write!(f, "INFO"),
+            LogLevel::Debug => write!(f, "DEBUG"),
+            LogLevel::Error => write!(f, "ERROR"),
         }
     }
 }
 
 /// A log record.
-/// 
+///
 /// This is the main type of crate. It contains
 /// information about the record content such as
-/// `message`, `date` and log `level`. 
+/// `message`, `date` and log `level`.
 #[derive(Debug)]
 pub struct Record {
-    pub level: LogLevel, 
+    pub level: LogLevel,
     pub message: String,
     time: String,
 }
@@ -79,17 +74,17 @@ impl Record {
             .truncate_to_second()
             .to_string()
     }
-    
+
     pub fn new() -> Self {
         Self {
             level: LogLevel::default(),
             time: Self::time(),
-            message: String::default()
+            message: String::default(),
         }
     }
 
-    /// Sets the level of record. 
-    /// 
+    /// Sets the level of record.
+    ///
     /// See [`LogLevel`] for more information.
     pub fn set_level(&mut self, level: LogLevel) {
         self.level = level;
@@ -101,11 +96,6 @@ impl Record {
     }
 
     pub(crate) fn create(&self) -> String {
-        format!(
-            "{}: {} {}\r\n", 
-            self.level.to_string(), 
-            self.time, 
-            self.message
-        )
+        format!("{}: {} {}\r\n", self.level, self.time, self.message)
     }
 }
