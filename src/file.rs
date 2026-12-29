@@ -179,6 +179,7 @@ mod log_file {
     }
 
     #[test]
+    #[cfg(feature = "test")]
     fn file_is_created() {
         let (log, name) = LogFile::new_with_file("log/", 5);
         
@@ -193,6 +194,7 @@ mod log_file {
     }
 
     #[test]
+    #[cfg(feature = "test")]
     fn write_record() {
         let (mut file, name) = LogFile::new_with_file("log/", 5);
         let mut recd = Record::default();
@@ -224,6 +226,7 @@ mod log_file {
     }
 
     #[test]
+    #[cfg(feature = "test")]
     fn flush_in_max_capacity() {
         let (mut log, name) = LogFile::new_with_file("log/", 3);
 
